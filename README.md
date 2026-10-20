@@ -43,6 +43,8 @@ Details: [docs/architecture.md](docs/architecture.md). Measured comparison of bi
 
 Run the one-command rollback rehearsal with `python runbooks/rollback_drill.py`; it saves its transcript to [`runbooks/rollback-drill-output.txt`](runbooks/rollback-drill-output.txt).
 
+Before data ownership changes, run `python break-it/data-drift/run.py` to prove critical data drift is detected.
+
 ## Try the pieces by hand
 
 ```powershell
