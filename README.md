@@ -52,7 +52,10 @@ python flags/flagctl.py set new_service_weight_percent 5
 python gates/evaluate.py --router http://127.0.0.1:8080 --monolith http://127.0.0.1:9001 --strict --min-samples 5
 python flags/flagctl.py rollback
 python shadow/comparator/compare.py --pairs pairs.jsonl --out report
+python shadow/comparator/generate_sample.py # regenerate the committed synthetic mismatch report
 ```
+
+The deterministic [sample report](shadow/comparator/sample/report.md) uses synthetic invoice fixtures and tokenizes sensitive fields.
 
 Try the routing boundary with `python scenarios/run_all.py 02` ([canary scenario](scenarios/02-canary-1pct.md)).
 
