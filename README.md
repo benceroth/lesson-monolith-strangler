@@ -54,6 +54,8 @@ python flags/flagctl.py rollback
 python shadow/comparator/compare.py --pairs pairs.jsonl --out report
 ```
 
+Try the routing boundary with `python scenarios/run_all.py 02` ([canary scenario](scenarios/02-canary-1pct.md)).
+
 In this mode `flagctl` edits `flags/flags.yaml` in place (scenarios use private copies under `scenarios/output/`).
 
 ## Layout
