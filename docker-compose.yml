@@ -1,0 +1,48 @@
+# OPTIONAL EXTRA - UNVERIFIED. Written without access to Docker; never run by the author.
+# The supported path is `python scenarios/run_all.py` (no Docker). Use this only for the dashboards.
+#
+#   docker compose up
+#   router: http://localhost:8080  Prometheus: http://localhost:9090  Grafana: http://localhost:3000 (admin/admin)
+#
+# Everything runs the same stdlib Python files, mounted into a python image.
+# Servers bind 127.0.0.1 in the sample code, so we bind-all via the *_HOST override below.
+x-python: &python
+  image: python:3.12-slim
+  working_dir: /app
+  volumes:
+    - .:/app
+  environment:
+    NS_BIND_HOST: "0.0.0.0"
+
+services:
+  monolith:
+    <<: *python
+    command: python monolith/server.py --port 9001
+  invoice-service:
+    <<: *python
+    command: python invoice-service/server.py --port 9002 --fixed
+  router:
+    <<: *python
+    command: >
+      python router/router.py --port 8080 --monolith http://monolith:9001
+      --new-service http://invoice-service:9002 --flags /app/flags/flags.yaml
+    ports: ["8080:8080"]
+    depends_on: [monolith, invoice-service]
+  load:
+    <<: *python
+    command: python load/loadgen.py --url http://router:8080 --profile promo --requests 3000
+    depends_on: [router]
+    profiles: ["load"]
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [router]
+  grafana:
+    image: grafana/grafana:11.2.0
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]

@@ -1,0 +1,10 @@
+# Rollout flags, versioned and reviewed like code. The router re-reads this file on change.
+# Rollback = new_service_weight_percent: 0 (planned) or kill_switch: true (manual stop).
+invoice_reads:
+  kill_switch: false                    # manual stop: forces ALL invoice reads to legacy
+  new_service_weight_percent: 0         # share of live reads served by the new service
+  shadow_percent: 20                    # share of legacy-bound reads mirrored to the new service
+  internal_cohort_enabled: true
+  internal_cohort_header: X-Internal-User   # requests with "X-Internal-User: true" go to the new service
+  override_header: X-Route-Override         # "legacy" or "new", for testers
+  exclude_accounts: [acct-fin-001, acct-fin-002]   # finance reconciliation accounts: never canaried or shadowed

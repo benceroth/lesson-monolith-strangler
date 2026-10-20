@@ -1,0 +1,13 @@
+ignore: [requestId, servedBy]
+timestamps: [issuedAt]
+# Absolute tolerance per field. 0 means "must be exactly equal numerically" ("10.5" == "10.50").
+numeric_tolerance:
+  taxRate: 0.000001
+  subtotal: 0
+  tax: 0
+  total: 0
+  lines[*].unitPrice: 0
+# A mismatch on any of these fails the rollout gate "invoice totals mismatch".
+critical_fields: [total, subtotal, tax, currency, state, taxJurisdiction, lines.length]
+# Differences at or below this many currency units on a money field are labelled "rounding".
+rounding_threshold: 0.01

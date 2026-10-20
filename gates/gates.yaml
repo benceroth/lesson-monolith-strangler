@@ -1,0 +1,24 @@
+# Rollout gates. gates/evaluate.py reads the metrics the router produces and exits non-zero if any gate fails.
+# Thresholds from the post (illustrative): P95 < 250 ms, error rate no worse than baseline,
+# five-minute window, no duplicate captures, totals must match.
+window_seconds: 300
+min_samples: 20           # below this many new-service requests, traffic gates report NO_DATA
+gates:
+  p95_latency_ms:
+    metric: new.p95_ms
+    max: 250
+    needs_traffic: true
+  error_rate:
+    metric: new.error_rate
+    max: 0.005
+    needs_traffic: true
+  error_vs_baseline:
+    metric: new.error_rate
+    max_of: legacy.error_rate      # new must be no worse than legacy over the same window
+    needs_traffic: true
+  invoice_total_mismatch:
+    metric: shadow.total_mismatches
+    max: 0
+  duplicate_captures:
+    metric: ledger.duplicate_captures
+    max: 0
