@@ -59,7 +59,7 @@ python shadow/comparator/generate_sample.py # regenerate the committed synthetic
 
 The deterministic [sample report](shadow/comparator/sample/report.md) uses synthetic invoice fixtures and tokenizes sensitive fields.
 
-Try the routing boundary with `python scenarios/run_all.py 02` ([canary scenario](scenarios/02-canary-1pct.md)).
+Try the routing boundary with `python scenarios/run_all.py 02` ([canary scenario](scenarios/02-canary-1pct.md)). For payment-capture retries, run `python scenarios/run_all.py 04` ([write-path scenario](scenarios/04-write-path.md)).
 
 In this mode `flagctl` edits `flags/flags.yaml` in place (scenarios use private copies under `scenarios/output/`).
 
