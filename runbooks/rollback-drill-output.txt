@@ -1,0 +1,18 @@
+
+=== Scenario 03: Scenario 03 - a gate fails during the canary, the rollback script flips traffic back,
+  [PASS] healthy new service passes gates at 1%
+  [PASS] healthy new service passes gates at 5%
+  [PASS] healthy new service passes gates at 25%
+  [PASS] a gate failed after degradation: ['p95_latency_ms', 'error_rate', 'error_vs_baseline']
+  time-to-detect   : 0.90s (fault injected -> gate failed)
+  time-to-rollback : 1.80s (gate failed -> 30 consecutive monolith responses)
+  [PASS] after rollback, requests are served by the monolith
+  [PASS] time-to-rollback 1.80s < 5.0s
+  [PASS] time-to-detect 0.90s < 20.0s
+  [PASS] 200 post-rollback reads: 100% monolith
+  [PASS] gates are green again with no traffic on the new service
+  [PASS] kill switch overrides weight 50 and the override header
+
+=== Summary
+  scenario 03: PASS
+  measured time-to-rollback: 1.8s (time-to-detect 0.9s)

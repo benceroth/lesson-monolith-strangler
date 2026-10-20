@@ -5,17 +5,10 @@ A rollback only counts if it has been practiced. The post practices it at 1% dur
 ## Local rehearsal (scripted)
 
 ```powershell
-python scenarios/run_all.py 03
+python runbooks/rollback_drill.py
 ```
 
-It prints, from a real run:
-
-```
-time-to-detect   : <s> (fault injected -> gate failed)
-time-to-rollback : <s> (gate failed -> 30 consecutive monolith responses)
-```
-
-See [docs/risk-comparison.md](../docs/risk-comparison.md) for a recorded run. Timings are localhost numbers.
+The script runs scenario 03 end to end, checks the canary gate, flag rollback, post-rollback traffic, and kill switch, then saves the full console transcript to [`rollback-drill-output.txt`](rollback-drill-output.txt). A checked-in capture makes the result inspectable without running it. Timings are localhost numbers; regenerate the capture with the same command.
 
 ## Manual drill (against a running stack)
 

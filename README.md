@@ -41,6 +41,8 @@ router metrics (/_router/metrics.json) -> gates/evaluate.py (exit code) -> flagc
 
 Details: [docs/architecture.md](docs/architecture.md). Measured comparison of big-bang vs staged: [docs/risk-comparison.md](docs/risk-comparison.md). Rules as docs: [runbooks/rollout-rules.md](runbooks/rollout-rules.md), [runbooks/rollback-drill.md](runbooks/rollback-drill.md).
 
+Run the one-command rollback rehearsal with `python runbooks/rollback_drill.py`; it saves its transcript to [`runbooks/rollback-drill-output.txt`](runbooks/rollback-drill-output.txt).
+
 ## Try the pieces by hand
 
 ```powershell
