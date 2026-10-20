@@ -69,6 +69,16 @@ In this mode `flagctl` edits `flags/flags.yaml` in place (scenarios use private 
 
 `monolith/` legacy app - `invoice-service/` new service - `router/` weighted router - `shadow/mirror` + `shadow/comparator` - `flags/` rollout flags + `flagctl` - `gates/` gate definitions + evaluator - `write-path/` idempotency + outbox + tests - `load/` load generator (replaces k6) - `scenarios/` scripted, asserted scenarios - `runbooks/` - `docs/` - `observability/` + `docker-compose.yml` (optional).
 
+## Break it before production
+
+The [failure-first drills](break-it/README.md) cover a shadow mismatch caught before cutover, a bad canary rolled back to legacy, and critical data drift detected before ownership transfer. Each has its own README and runner.
+
+## Extend it
+
+1. Add a pricing shadow run for month-end and promotion calculations without posting either result.
+2. Add a business-facing rollout gate (such as support contacts or reconciliation variance) and prove it fails on a planted regression.
+3. Extend the data-drift drill with a replay/backfill check before making the new store authoritative.
+
 ## Optional extras (unverified in the authoring environment)
 
 `docker-compose.yml` and `observability/` (Prometheus + Grafana provisioning) are for readers who have Docker. They were **written but never run** where this repo was authored (no Docker available). The main path above does not need them. See [observability/README.md](observability/README.md).
@@ -82,7 +92,7 @@ In this mode `flagctl` edits `flags/flags.yaml` in place (scenarios use private 
 - Idempotency covers the local capture store only; a real payment provider also needs its own idempotency key and reconciliation.
 - The YAML reader is a deliberate subset (see `common/miniyaml.py`).
 - At 1% weight you need enough volume for gates to have data (`--strict` fails on "no data").
-- Step tags (`step-1`...) are planned for the published repo.
+- Annotated tags `step-1` through `step-8` link to the migration snapshots used in the article.
 
 ## License
 
