@@ -46,6 +46,7 @@ class MirrorTests(unittest.TestCase):
         accepted = sum(mirror.submit("/invoices/INV-000001", "r", 200, b"{}") for _ in range(500))
         elapsed = time.perf_counter() - t0
         srv.shutdown()
+        srv.server_close()
         self.assertLess(elapsed, 0.5)
         self.assertLess(accepted, 500)
         self.assertGreater(m.snapshot()["shadow.dropped"], 400)
@@ -59,6 +60,14 @@ class MirrorTests(unittest.TestCase):
 
 
 class MetricsTests(unittest.TestCase):
+    def test_shadow_evidence_expires_with_the_gate_window(self):
+        now = [100.0]
+        m = metrics_mod.Metrics(clock=lambda: now[0])
+        m.shadow_event("compared", 50)
+        self.assertEqual(m.snapshot(30)["shadow.compared"], 50)
+        now[0] = 131.0
+        self.assertEqual(m.snapshot(30)["shadow.compared"], 0)
+
     def test_window_and_error_rate(self):
         m = metrics_mod.Metrics()
         for ms in range(1, 101):

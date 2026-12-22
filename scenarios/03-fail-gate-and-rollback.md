@@ -12,7 +12,7 @@ python scenarios/run_all.py 03
 3. Poll `gates/evaluate.py` (3-second window, `--strict`) until it exits non-zero. Time from fault to failed gate = **time-to-detect**.
 4. Run `flags/flagctl.py rollback` (weight -> 0).
 5. Probe until 30 consecutive responses carry `X-Backend: monolith`. Time from failed gate to that point = **time-to-rollback**.
-6. Verify: 200 post-rollback reads are 100% monolith; gates are green again.
+6. Verify: 200 post-rollback reads are 100% monolith. Non-strict observation has no failed gates; missing new-path data does not authorize a new promotion.
 7. Manual stop: with weight 50 and `kill_switch: true`, even `X-Route-Override: new` is served by the monolith.
 
 ## Asserted

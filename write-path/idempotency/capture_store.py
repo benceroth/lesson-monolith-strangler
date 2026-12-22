@@ -37,6 +37,9 @@ class CaptureStore:
         self._lock = threading.Lock()
         self.provider_latency_s = provider_latency_s
 
+    def close(self):
+        self._db.close()
+
     @staticmethod
     def _hash(order_id, amount, currency):
         return hashlib.sha256(json.dumps([order_id, amount, currency]).encode()).hexdigest()

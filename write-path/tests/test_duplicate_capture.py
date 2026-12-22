@@ -22,16 +22,19 @@ def storm(store, with_key, orders=10, retries=6):
 class DuplicateCaptureTests(unittest.TestCase):
     def test_retry_storm_without_idempotency_duplicates(self):
         s = cap.CaptureStore()
+        self.addCleanup(s.close)
         storm(s, with_key=False)
         self.assertEqual(s.stats(), {"captures": 60, "distinct_orders": 10, "duplicate_captures": 50})
 
     def test_retry_storm_with_idempotency_captures_once(self):
         s = cap.CaptureStore()
+        self.addCleanup(s.close)
         storm(s, with_key=True)
         self.assertEqual(s.stats(), {"captures": 10, "distinct_orders": 10, "duplicate_captures": 0})
 
     def test_replay_returns_original_response(self):
         s = cap.CaptureStore()
+        self.addCleanup(s.close)
         a = s.capture("O1", "5.00", "EUR", key="k")
         b = s.capture("O1", "5.00", "EUR", key="k")
         self.assertFalse(a["replayed"])
@@ -40,6 +43,7 @@ class DuplicateCaptureTests(unittest.TestCase):
 
     def test_key_reuse_with_different_payload_conflicts(self):
         s = cap.CaptureStore()
+        self.addCleanup(s.close)
         s.capture("O1", "5.00", "EUR", key="k")
         with self.assertRaises(cap.KeyConflict):
             s.capture("O1", "6.00", "EUR", key="k")
@@ -49,6 +53,7 @@ class DuplicateCaptureTests(unittest.TestCase):
 class OutboxTests(unittest.TestCase):
     def test_atomicity_and_at_least_once(self):
         s = ob.OutboxStore()
+        self.addCleanup(s.close)
         with self.assertRaises(ob.SimulatedCrash):
             s.capture_with_outbox("O1", "1.00", crash_inside_txn=True)
         self.assertEqual(s.counts()["captures"], 0)
@@ -62,6 +67,7 @@ class OutboxTests(unittest.TestCase):
 
     def test_dual_write_loses_event(self):
         s, sent = ob.OutboxStore(), []
+        self.addCleanup(s.close)
         with self.assertRaises(ob.SimulatedCrash):
             s.capture_dual_write("O1", "1.00", sent.append, crash_before_publish=True)
         self.assertEqual((s.counts()["captures"], sent), (1, []))

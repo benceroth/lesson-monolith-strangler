@@ -1,12 +1,37 @@
-# lesson-monolith-strangler
+# Move one invoice read without exposing the replacement's mistakes
 
-**The question this repo answers:** *how do you move a revenue-critical capability out of a monolith in steps small enough to reverse in under a second?*
+A local strangler-pattern laboratory: shadow a read, compare business behavior, canary a small share, then practice rollback. Northstar Commerce and all customer data are fictional.
 
-**After running it you can:** put a routing facade in front of a legacy app, shadow-compare a new service against it, canary behind automated gates, rehearse a rollback with a measured time, and show why write paths need idempotency keys.
+Companion material for [How to Modernize a Monolith Without Breaking the Business](https://medium.com/@benceroth/modernizing-without-burning-the-business-62ba8a7f67b1). The router and scenario runner are already supplied. Follow the article for the migration decisions, and use the local scenarios to explore their failure and recovery paths.
 
-Companion code for the article *How to Modernize a Monolith Without Breaking the Business* (fictional company: **Northstar Commerce**). Read the story: [Modernizing Without Burning the Business](https://medium.com/@benceroth/modernizing-without-burning-the-business-62ba8a7f67b1).
+## Start here: find the planted mismatch
 
-> **Teaching sample, not production tooling.** Everything runs as plain local processes using only the Python standard library. No Docker, no cloud, no paid services, no real data (all fixtures are synthetic). Numbers printed by this repo are **measured on this sample, on your machine**; numbers copied from the article are labelled *illustrative*.
+Requires Python 3.12+ and no additional packages. Run from this repository root:
+
+```bash
+python scenarios/run_all.py 01
+```
+
+The runner starts and stops its local services. Expect mismatches grouped into null-handling and rounding cases. Open one of each and decide which behavior is correct before changing the comparison rules. Customer-facing answers remain on the monolith; verify that the shadow result never becomes the served response.
+
+Read the categorized output. The important result is that a successful HTTP response can still contain the wrong financial behavior.
+
+**Next:** `python scenarios/run_all.py 02` exercises the fixed service at 1%; `python scenarios/run_all.py 03` injects a fault and measures rollback. Strict gates require actual business evidence and enough shadow observations. Missing data cannot authorize promotion.
+
+The fourth scenario demonstrates local idempotency and an outbox. It does not implement an external payment provider, full pricing migration, data-ownership transfer or legacy retirement. Those boundaries are documented after the core experiment.
+
+[Read the article](https://medium.com/@benceroth/modernizing-without-burning-the-business-62ba8a7f67b1) · [Architecture](docs/architecture.md)
+
+## See the design
+
+![In shadow mode the router serves invoice reads from the monolith and copies sampled GETs to bounded new-service work. Both results feed comparison, but only the legacy path returns to the customer.](docs/visuals/routing-paths.png)
+
+*The shadow path produces evidence, not customer responses. Solid lines serve the read; dashed lines copy it.*
+
+Editable diagrams: [routing paths](docs/visuals/routing-paths.svg).
+
+<details>
+<summary>Reference, additional experiments and validation</summary>
 
 ## Run it (2 minutes)
 
@@ -99,3 +124,5 @@ The [failure-first drills](break-it/README.md) cover a shadow mismatch caught be
 MIT - see [LICENSE](LICENSE). Security notes: [SECURITY.md](SECURITY.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <sub>[Bence Roth](https://broth.hu/)</sub>
+
+</details>

@@ -33,9 +33,11 @@ def evaluate(cfg: dict, metrics: dict, min_samples: int, strict: bool = False) -
             status = "NO_DATA"
         elif g.get("needs_traffic") and not have_traffic:
             status = "NO_DATA"
+        elif g.get("samples_metric") and metrics.get(g["samples_metric"], 0) < min_samples:
+            status = "NO_DATA"
         else:
             status = "PASS" if value <= limit else "FAIL"
-        if status == "NO_DATA" and strict and g.get("needs_traffic"):
+        if status == "NO_DATA" and strict:
             status = "FAIL"
         results.append({"gate": name, "metric": g["metric"], "value": value, "limit": limit, "status": status})
     return results
@@ -59,7 +61,7 @@ def main(argv=None):
     p.add_argument("--gates", default=DEFAULT_GATES)
     p.add_argument("--window", type=float)
     p.add_argument("--min-samples", type=int)
-    p.add_argument("--strict", action="store_true", help="treat missing traffic as a failure")
+    p.add_argument("--strict", action="store_true", help="treat any missing required evidence as a failure")
     p.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
     cfg = miniyaml.load(a.gates)

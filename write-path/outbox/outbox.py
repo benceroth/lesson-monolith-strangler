@@ -28,6 +28,9 @@ class OutboxStore:
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.executescript(SCHEMA)
 
+    def close(self):
+        self.db.close()
+
     def capture_dual_write(self, order_id, amount, publish, crash_before_publish=False):
         """The anti-pattern: DB commit and message publish are two separate steps."""
         self.db.execute("INSERT INTO captures VALUES (?,?)", (order_id, str(amount)))

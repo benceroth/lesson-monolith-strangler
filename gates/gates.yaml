@@ -19,6 +19,7 @@ gates:
   invoice_total_mismatch:
     metric: shadow.total_mismatches
     max: 0
+    samples_metric: shadow.compared
   duplicate_captures:
     metric: ledger.duplicate_captures
     max: 0

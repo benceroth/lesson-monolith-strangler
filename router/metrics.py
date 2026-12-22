@@ -17,15 +17,17 @@ SHADOW_KEYS = ("compared", "mismatches", "total_mismatches", "dropped", "errors"
 
 
 class Metrics:
-    def __init__(self, max_events=200_000):
+    def __init__(self, max_events=200_000, clock=None):
+        self._clock = clock or time.time
         self._lock = threading.Lock()
         self._events = deque(maxlen=max_events)  # (ts, backend, status, latency_ms)
         self._shadow = {k: 0 for k in SHADOW_KEYS}
+        self._shadow_events = deque(maxlen=max_events)
         self._totals = {b: {"requests": 0, "errors": 0} for b in BACKENDS}
 
     def record(self, backend, status, latency_ms):
         with self._lock:
-            self._events.append((time.time(), backend, status, latency_ms))
+            self._events.append((self._clock(), backend, status, latency_ms))
             self._totals[backend]["requests"] += 1
             if status >= 500:
                 self._totals[backend]["errors"] += 1
@@ -33,19 +35,24 @@ class Metrics:
     def shadow_event(self, key, n=1):
         with self._lock:
             self._shadow[key] += n
+            self._shadow_events.append((self._clock(), key, n))
 
     def reset(self):
         with self._lock:
             self._events.clear()
             self._shadow = {k: 0 for k in SHADOW_KEYS}
+            self._shadow_events.clear()
             self._totals = {b: {"requests": 0, "errors": 0} for b in BACKENDS}
 
     def snapshot(self, window_s: float | None = None) -> dict:
         """Flat metric dict, e.g. {'new.p95_ms': 12.3, 'new.error_rate': 0.0, 'shadow.total_mismatches': 0}."""
-        cutoff = time.time() - window_s if window_s else 0
+        cutoff = self._clock() - window_s if window_s else 0
         with self._lock:
             events = [e for e in self._events if e[0] >= cutoff]
-            shadow = dict(self._shadow)
+            shadow = {k: 0 for k in SHADOW_KEYS}
+            for timestamp, key, n in self._shadow_events:
+                if timestamp >= cutoff:
+                    shadow[key] += n
         out = {"window_seconds": window_s or 0}
         for b in BACKENDS:
             rows = [e for e in events if e[1] == b]

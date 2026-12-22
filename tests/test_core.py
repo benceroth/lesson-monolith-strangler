@@ -113,7 +113,7 @@ class ContractTests(unittest.TestCase):
 class GateTests(unittest.TestCase):
     cfg = miniyaml.load(_path("gates", "gates.yaml"))
     base = {"new.count": 50, "new.p95_ms": 100.0, "new.error_rate": 0.0, "legacy.error_rate": 0.0,
-            "shadow.total_mismatches": 0, "ledger.duplicate_captures": 0}
+            "shadow.total_mismatches": 0, "shadow.compared": 50, "ledger.duplicate_captures": 0}
 
     def status(self, **over):
         res = gates.evaluate(self.cfg, {**self.base, **over}, 20)
@@ -138,6 +138,16 @@ class GateTests(unittest.TestCase):
     def test_percentile(self):
         self.assertEqual(percentile(list(range(1, 101)), 95), 95.0)
         self.assertEqual(percentile([], 95), 0.0)
+
+    def test_strict_rejects_missing_business_evidence(self):
+        for missing in ("ledger.duplicate_captures", "shadow.total_mismatches"):
+            metrics = {k: v for k, v in self.base.items() if k != missing}
+            results = gates.evaluate(self.cfg, metrics, 20, strict=True)
+            self.assertTrue(any(r["status"] == "FAIL" for r in results), missing)
+
+    def test_zero_mismatches_without_comparisons_is_not_evidence(self):
+        results = gates.evaluate(self.cfg, {**self.base, "shadow.compared": 0}, 20, strict=True)
+        self.assertEqual(next(r["status"] for r in results if r["gate"] == "invoice_total_mismatch"), "FAIL")
 
 
 if __name__ == "__main__":

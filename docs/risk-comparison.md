@@ -1,34 +1,20 @@
-# Risk comparison: big-bang vs staged
+# Compare migration risk through the failure path
 
-Two kinds of numbers appear here and are never mixed:
+Northstar is fictional. These exercises demonstrate controls; they do not forecast incident counts or recovery times for a business.
 
-- **Illustrative** - the post's hypothetical planning model for Northstar. Not client data, not a benchmark.
-- **Measured on the sample** - produced by `python scenarios/run_all.py` on one Windows machine (Python 3.14, localhost). Values come from `scenarios/output/results.json`; expect small variation per run.
+## What happens when the new path is wrong?
 
-## Illustrative (from the post)
+In a single cutover, the new implementation becomes authoritative for all routed traffic. A discrepancy can reach customers until someone detects it and restores a working path. A staged migration gives you several opportunities to discover it before expanding exposure:
 
-| | Big-bang | Incremental |
-|---|---|---|
-| Traffic moved per change | 100% | 1-25% |
-| Time to detect a mismatch | 6 hours | 12 minutes |
-| Rollback | one, partly successful | seven successful drills |
-| Customer incidents | 3 | 1 |
-| Reconciliation | 14 hours | 35 minutes |
+- **Shadow comparison:** the monolith still serves the customer. Inspect a null-handling case and a rounding case in [scenario 01](../scenarios/01-shadow.md). Decide which behavior is correct before adjusting the comparator.
+- **Bounded canary:** the new service serves only a chosen cohort. In [scenario 02](../scenarios/02-canary-1pct.md), check which backend served the reads and whether the business gates had enough observations to make a decision.
+- **Practiced recovery:** [scenario 03](../scenarios/03-fail-gate-and-rollback.md) introduces a fault, fails a gate and routes back. Verify the backend of subsequent requests. A successful flag update alone does not establish recovery.
+- **Safe retry of a write:** [scenario 04](../scenarios/04-write-path.md) repeats capture requests. Inspect the ledger and idempotency records, rather than trusting the final success message. Local atomicity does not establish how an external payment provider behaves.
 
-## Measured on the sample
+## Read the local results in context
 
-| What the scenario shows | Measured |
-|---|---|
-| Planted discrepancy found by shadow before any user saw it (01) | 34 of 300 invoices differ (14 rounding, 20 null handling); users affected: **0** |
-| Same discrepancy if the new service had been cut over big-bang | The same 34 of 300 invoices (11%) would have gone to customers; there was no comparison step to catch them |
-| Canary exposure at the first step (02) | 20 of 1500 reads (1.33%) reached the new service; gates passed |
-| Time from fault to failed gate (03) | 0.65 s (3-second gate window, polled every ~0.25 s) |
-| Time from failed gate to verified rollback (03) | 0.57 s (rollback command itself ~0.15 s, then 30 consecutive monolith responses) |
-| Write path under a retry storm (04) | Without idempotency: 20 orders -> 100 captures (80 duplicates). With idempotency keys: 20 -> 20 |
+`python scenarios/run_all.py` records observations in `scenarios/output/results.json`. Counts are fixture-dependent, and timings describe local fakes with injected faults. They are useful for finding a broken mechanism, not for estimating production impact.
 
-## How to read this
+The repository does not run a separate big-bang counterfactual. Do not restate shadow mismatches as measured customer incidents in another rollout strategy.
 
-- The **blast radius** is the lever: the same defect touches 11% of invoices in a naive cutover (measured here only as "what the comparator found"), and 0 users in shadow. The *magnitude* in production depends on data; the *ordering* of exposure does not.
-- **Detection and rollback times** are localhost, injected-fault, tiny-window numbers. They show the mechanism is fast when it is a flag flip and gates are automated; they do not predict your production numbers. The post's 12 minutes vs 6 hours remain illustrative.
-- **No counterfactual was run.** The repo does not simulate a big-bang cutover; the "big-bang" row in the measured table is the shadow finding, restated, not a separate experiment.
-- Rollbacks are controlled reversals, not failures: track impact radius, time to detection, and quality of recovery.
+For your system, estimate exposure from its traffic and the affected business cases. Measure detection and recovery using your own gates and a drill. Track remaining in-flight work, reconciliation and duplicate effects after routing changes. Controlled reversals are useful evidence when they catch a fault before it spreads.
