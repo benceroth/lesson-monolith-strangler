@@ -1,6 +1,6 @@
 # Rollout gates. gates/evaluate.py reads the metrics the router produces and exits non-zero if any gate fails.
-# Thresholds from the post (illustrative): P95 < 250 ms, error rate no worse than baseline,
-# five-minute window, no duplicate captures, totals must match.
+# From the story (illustrative): P95 at most 250 ms, errors at most 0.5%, five-minute window, totals must match.
+# Added by this repo: error rate no worse than the monolith, and no duplicate captures.
 window_seconds: 300
 min_samples: 20           # below this many new-service requests, traffic gates report NO_DATA
 gates:

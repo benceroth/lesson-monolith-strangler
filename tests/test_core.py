@@ -42,6 +42,13 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(self.decide(roll=4.9)[0], "new")
         self.assertEqual(self.decide(roll=5.0)[0], "legacy")
 
+    def test_account_roll_is_sticky_and_proportional(self):
+        rolls = {f"acct-{n}": routing.account_roll({"x-account-id": f"acct-{n}"}) for n in range(10_000)}
+        self.assertTrue(all(0 <= r < 100 for r in rolls.values()))
+        self.assertEqual(rolls["acct-7"], routing.account_roll({"x-account-id": "acct-7"}))
+        self.assertAlmostEqual(sum(r < 5 for r in rolls.values()) / 100, 5, delta=1)
+        self.assertIsNone(routing.account_roll({}))
+
     def test_shadow_only_for_legacy(self):
         self.assertTrue(self.decide(roll=50, shadow=10)[2])
         self.assertFalse(self.decide(roll=50, shadow=30)[2])

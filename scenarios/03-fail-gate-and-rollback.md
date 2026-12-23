@@ -1,6 +1,6 @@
 # Scenario 03 - Fail a gate, roll back, measure it
 
-**Post section:** "Make every step reversible". **Code:** [s03_rollback.py](s03_rollback.py), [flags/flagctl.py](../flags/flagctl.py), [gates/evaluate.py](../gates/evaluate.py)
+**Story section:** "Practice the rollback". **Code:** [s03_rollback.py](s03_rollback.py), [flags/flagctl.py](../flags/flagctl.py), [gates/evaluate.py](../gates/evaluate.py)
 
 ```powershell
 python scenarios/run_all.py 03

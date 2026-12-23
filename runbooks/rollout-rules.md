@@ -1,18 +1,18 @@
 # Rollout rules
 
-These are the rules from the post, kept here so changes are code-reviewed. The machine-readable versions are [`flags/flags.yaml`](../flags/flags.yaml) and [`gates/gates.yaml`](../gates/gates.yaml); `scenarios/run_all.py` exercises them.
+These follow the rules in the story, kept here so changes are code-reviewed. The machine-readable versions are [`flags/flags.yaml`](../flags/flags.yaml) and [`gates/gates.yaml`](../gates/gates.yaml); `scenarios/run_all.py` exercises them.
 
 ## First canary (invoice reads)
 
 | Rule | Where it lives |
 |---|---|
-| 95% of live reads to legacy, 5% to the new service | `new_service_weight_percent` |
+| 99% of live reads to legacy, 1% to the new service, by account | `new_service_weight_percent` |
 | Shadow 20% of reads that would otherwise go to legacy | `shadow_percent` |
 | Exclude finance reconciliation accounts (control group stays stable) | `exclude_accounts` |
 | Shadow requests have side effects disabled; shadow failures are ignored | mirror is GET-only; services reject `X-Shadow` writes (409); failures only increment counters |
 | Traffic to zero if five-minute error rate > 0.5%, five-minute P95 > 250 ms, or totals mismatch | `gates/gates.yaml` (`window_seconds: 300`) |
 
-The 5% / 20% / 0.5% / 250 ms values are the post's **illustrative** thresholds; scenarios use shorter windows (3-120 s) so they finish in seconds.
+The 1%, 0.5% and 250 ms values are the story's **illustrative** thresholds; the 20% shadow sample is this repo's choice; scenarios use shorter windows (3-120 s) so they finish in seconds.
 
 ## Routing precedence
 
@@ -20,7 +20,7 @@ The 5% / 20% / 0.5% / 250 ms values are the post's **illustrative** thresholds; 
 2. `X-Route-Override: legacy|new` -> as asked (testers)
 3. excluded account -> legacy, never shadowed
 4. `X-Internal-User: true` -> new (internal cohort)
-5. weighted random by `new_service_weight_percent`
+5. `new_service_weight_percent`, sticky per `X-Account-Id` (random when the header is missing)
 
 ## Step rules
 
