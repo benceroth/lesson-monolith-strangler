@@ -132,6 +132,8 @@ def make_handler(state: RouterState):
             backend, reason, shadow = "legacy", "non-routed-path", False
             if method == "GET" and path.startswith(routing.ROUTED_PREFIX):
                 roll, shadow_roll = state.rolls()
+                sticky = routing.account_roll(lower)
+                roll = roll if sticky is None else sticky
                 backend, reason, shadow = routing.decide(state.flags.get(), lower, roll, shadow_roll)
             base = state.new if backend == "new" else state.monolith
             t0 = time.perf_counter()

@@ -1,6 +1,6 @@
 # Scenario 01 - Shadow first
 
-**Post section:** "Shadow first, then serve real traffic". **Code:** [s01_shadow.py](s01_shadow.py)
+**Story section:** "Compare in the shadows". **Code:** [s01_shadow.py](s01_shadow.py)
 
 ```powershell
 python scenarios/run_all.py 01

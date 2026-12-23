@@ -52,10 +52,19 @@ def run() -> dict:
                                                                 "X-Internal-User": "true"})[1]["x-backend"]
         chk.ok(ov == "invoice-service" and ov2 == "monolith", "X-Route-Override header wins over weights and cohort")
 
+        accounts = [f"acct-{n:03d}" for n in range(1, 1001)]
+        routing = load_module("router/routing.py")
+        canary = next(a for a in accounts if (routing.account_roll({"x-account-id": a}) or 0) < 1)
+        control = next(a for a in accounts if (routing.account_roll({"x-account-id": a}) or 0) >= 1)
+        seen = {a: {request("GET", f"{router}/invoices/INV-000001", {"X-Account-Id": a})[1]["x-backend"]
+                    for _ in range(20)} for a in (canary, control)}
+        chk.ok(seen == {canary: {"invoice-service"}, control: {"monolith"}},
+               "each account stays on one backend for the whole canary step")
+
         # 3. the 1% canary under the month-end profile
         get_json(f"{router}/_router/state")
         request("POST", f"{router}/_router/metrics/reset")
-        res = loadgen.run(router, "month-end", 1500, seed=3, account_pool=[f"acct-{n:03d}" for n in range(1, 41)])
+        res = loadgen.run(router, "month-end", 1500, seed=3, account_pool=accounts)
         s = res.summary()
         new_n = s["backends"].get("invoice-service", 0)
         share = new_n / s["requests"]

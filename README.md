@@ -50,7 +50,7 @@ CI runs exactly these three commands ([.github/workflows/ci.yml](.github/workflo
 | # | Scenario | What is asserted |
 |---|---|---|
 | 01 | [Shadow](scenarios/01-shadow.md) | Users only ever get monolith answers; the comparator finds **exactly** the planted discrepancies (tax rounding, null handling) while normalizing harmless differences; pairs are tokenized; gates block promotion |
-| 02 | [Canary 1%](scenarios/02-canary-1pct.md) | After the fix, shadow is clean; ~1% of reads hit the new service; finance accounts excluded; cohort and override header work; gates pass |
+| 02 | [Canary 1%](scenarios/02-canary-1pct.md) | After the fix, shadow is clean; ~1% of accounts hit the new service and each account stays on one backend; finance accounts excluded; cohort and override header work; gates pass |
 | 03 | [Fail a gate, roll back](scenarios/03-fail-gate-and-rollback.md) | Degrade the new service at 25%; a gate fails; the rollback script flips traffic; **time-to-rollback is measured**; kill switch beats everything |
 | 04 | [Write path](scenarios/04-write-path.md) | Retry storm: without idempotency 20 orders -> 100 captures, with it -> 20; outbox vs dual write |
 
@@ -113,11 +113,19 @@ The [failure-first drills](break-it/README.md) cover a shadow mismatch caught be
 - The router is a small Python reverse proxy, not YARP/nginx/Envoy; it shows the *rules*, not production proxy behaviour (no TLS, keep-alive, retries, or circuit breaking).
 - The "new service degrades" step in scenario 03 is **injected** (`/_admin/fault`), not an organic failure.
 - Latency numbers are localhost numbers; absolute values mean little, relative behaviour does.
-- Pricing is exposed as a monolith endpoint only; the invoice-read slice is the one fully migrated. Parallel pricing runs, data-ownership transfer (post step 7) and retirement (step 8) are described in docs but not built.
+- Pricing is exposed as a monolith endpoint only; the invoice-read slice is the one fully migrated. Parallel pricing runs, data-ownership transfer (step 7) and retirement (step 8) are described in docs but not built.
 - Idempotency covers the local capture store only; a real payment provider also needs its own idempotency key and reconciliation.
 - The YAML reader is a deliberate subset (see `common/miniyaml.py`).
 - At 1% weight you need enough volume for gates to have data (`--strict` fails on "no data").
-- Annotated tags `step-1` through `step-8` link to the migration snapshots used in the article.
+- Canary stickiness trusts the `X-Account-Id` header, and `X-Route-Override` is open to any caller; behind a real gateway, set both from verified identity.
+- Annotated tags `step-1` through `step-8` are snapshots that follow the eight-step sequence in the article. They predate later fixes on `main`.
+
+## Where to go next
+
+| Repo | What it covers |
+|---|---|
+| [lesson-architecture-decisions](https://github.com/benceroth/lesson-architecture-decisions) | Decide whether a technology earns its place |
+| [lesson-year-two-diagnostics](https://github.com/benceroth/lesson-year-two-diagnostics) | Find coupling and ownership problems in Git history |
 
 ## License
 

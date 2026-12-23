@@ -1,6 +1,6 @@
 # Scenario 04 - Protect the write path
 
-**Post section:** step 6 "Move a write path with safeguards". **Code:** [s04_write_path.py](s04_write_path.py), [write-path/](../write-path/)
+**Story section:** "Handle writes last, and carefully". **Code:** [s04_write_path.py](s04_write_path.py), [write-path/](../write-path/)
 
 ```powershell
 python scenarios/run_all.py 04
